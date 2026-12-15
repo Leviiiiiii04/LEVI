@@ -13,7 +13,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - uses: android-actions/setup-android@v3
       - name: Extract embedded SoundRestore source
         shell: bash
         run: |
@@ -171,7 +170,10 @@ jobs:
           mkdir -p soundrestore
           unzip -q /tmp/soundrestore.zip -d soundrestore
       - name: Install Android SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        run: |
+          SDK_MANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDK_MANAGER" ]; then SDK_MANAGER="$(command -v sdkmanager)"; fi
+          "$SDK_MANAGER" 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build debug APK
         working-directory: soundrestore
         run: gradle --no-daemon assembleDebug
@@ -179,4 +181,3 @@ jobs:
         with:
           name: SoundRestore-0.1-APK
           path: soundrestore/app/build/outputs/apk/debug/app-debug.apk
-
